@@ -53,10 +53,12 @@ func (g *game) logWindow(ctx *debugui.Context) {
 					ctx.SetTextFieldValue(g.logSubmitBuf)
 				}
 			})
-			ctx.Button("Host Game").On(func() {
-				submitOpen()
-			})
-			if !g.isHost {
+			if !g.isHost && g.lobbyID == "" {
+				ctx.Button("Host Game").On(func() {
+					submitOpen()
+				})
+			}
+			if !g.isHost && g.localPlayerID == 0 {
 				ctx.Button("Join").On(func() {
 					submitJoin()
 				})
