@@ -15,6 +15,7 @@ require (
 	github.com/hajimehoshi/ebiten/v2 v2.10.7
 	github.com/kelindar/binary v1.2.0
 	github.com/notedit/janus-go v0.0.0-20210115013133-fdce1b146d0e
+	github.com/pion/format v0.0.2
 	github.com/pion/interceptor v0.1.53
 	github.com/pion/logging v0.2.4
 	github.com/pion/opus v0.1.1-0.20261127151121-8a2ac076b6e3

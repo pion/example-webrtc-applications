@@ -20,9 +20,9 @@ import (
 	"os/exec"
 	"time"
 
+	"github.com/pion/format/ivfreader"
 	"github.com/pion/webrtc/v4"
 	"github.com/pion/webrtc/v4/pkg/media"
-	"github.com/pion/webrtc/v4/pkg/media/ivfreader"
 	gocv "gocv.io/x/gocv"
 )
 

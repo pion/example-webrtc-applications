@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pion/format/h265reader"
+	"github.com/pion/format/oggreader"
 	"github.com/pion/webrtc/v4"
 	"github.com/pion/webrtc/v4/pkg/media"
-	"github.com/pion/webrtc/v4/pkg/media/h265reader"
-	"github.com/pion/webrtc/v4/pkg/media/oggreader"
 )
 
 const (
@@ -103,7 +103,8 @@ func main() { //nolint
 			// * works around latency issues with Sleep (see https://github.com/golang/go/issues/44343)
 			ticker := time.NewTicker(h265FrameDuration)
 			for ; true; <-ticker.C {
-				nal, h264Err := h265.NextNAL()
+				// A frame can be made of multiple NAL units (slices), they must be sent as one sample
+				frame, h264Err := h265.NextAccessUnit()
 				if errors.Is(h264Err, io.EOF) {
 					fmt.Printf("All video frames parsed and sent")
 					os.Exit(0)
@@ -112,7 +113,7 @@ func main() { //nolint
 					panic(h264Err)
 				}
 
-				if h264Err = videoTrack.WriteSample(media.Sample{Data: nal.Data, Duration: h265FrameDuration}); h264Err != nil {
+				if h264Err = videoTrack.WriteSample(media.Sample{Data: frame, Duration: h265FrameDuration}); h264Err != nil {
 					panic(h264Err)
 				}
 			}

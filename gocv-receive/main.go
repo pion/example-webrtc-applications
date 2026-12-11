@@ -22,9 +22,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pion/format/ivfwriter"
 	"github.com/pion/rtcp"
 	"github.com/pion/webrtc/v4"
-	"github.com/pion/webrtc/v4/pkg/media/ivfwriter"
 	"gocv.io/x/gocv"
 )
 
