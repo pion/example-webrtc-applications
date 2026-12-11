@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pion/format/h264reader"
+	"github.com/pion/format/oggreader"
 	"github.com/pion/webrtc/v4"
 	"github.com/pion/webrtc/v4/pkg/media"
-	"github.com/pion/webrtc/v4/pkg/media/h264reader"
-	"github.com/pion/webrtc/v4/pkg/media/oggreader"
 )
 
 const (
@@ -60,7 +60,7 @@ func main() { //nolint
 		}
 	}()
 
-	iceConnectedCtx, iceConnectedCtxCancel := context.WithCancel(context.Background())
+	connectedCtx, connectedCtxCancel := context.WithCancel(context.Background())
 
 	if haveVideoFile { // nolint
 		// Create a video track
@@ -99,7 +99,7 @@ func main() { //nolint
 			}
 
 			// Wait for connection established
-			<-iceConnectedCtx.Done()
+			<-connectedCtx.Done()
 
 			// Send our video file frame at a time. Pace our sending so we send it at the same speed it should be played back as.
 			// This isn't required since the video is timestamped, but we will such much higher loss if we send all at once.
@@ -109,7 +109,8 @@ func main() { //nolint
 			// * works around latency issues with Sleep (see https://github.com/golang/go/issues/44343)
 			ticker := time.NewTicker(h264FrameDuration)
 			for ; true; <-ticker.C {
-				nal, h264Err := h264.NextNAL()
+				// A frame can be made of multiple NAL units (slices), they must be sent as one sample
+				frame, h264Err := h264.NextAccessUnit()
 				if errors.Is(h264Err, io.EOF) {
 					fmt.Printf("All video frames parsed and sent")
 					os.Exit(0)
@@ -118,7 +119,7 @@ func main() { //nolint
 					panic(h264Err)
 				}
 
-				if h264Err = videoTrack.WriteSample(media.Sample{Data: nal.Data, Duration: h264FrameDuration}); h264Err != nil {
+				if h264Err = videoTrack.WriteSample(media.Sample{Data: frame, Duration: h264FrameDuration}); h264Err != nil {
 					panic(h264Err)
 				}
 			}
@@ -163,7 +164,7 @@ func main() { //nolint
 			}
 
 			// Wait for connection established
-			<-iceConnectedCtx.Done()
+			<-connectedCtx.Done()
 
 			// Keep track of last granule, the difference is the amount of samples in the buffer
 			var lastGranule uint64
@@ -199,15 +200,16 @@ func main() { //nolint
 	// This will notify you when the peer has connected/disconnected
 	peerConnection.OnICEConnectionStateChange(func(connectionState webrtc.ICEConnectionState) {
 		fmt.Printf("Connection State has changed %s \n", connectionState.String())
-		if connectionState == webrtc.ICEConnectionStateConnected {
-			iceConnectedCtxCancel()
-		}
 	})
 
 	// Set the handler for Peer connection state
 	// This will notify you when the peer has connected/disconnected
 	peerConnection.OnConnectionStateChange(func(s webrtc.PeerConnectionState) {
 		fmt.Printf("Peer Connection State has changed: %s\n", s.String())
+
+		if s == webrtc.PeerConnectionStateConnected {
+			connectedCtxCancel()
+		}
 
 		if s == webrtc.PeerConnectionStateFailed {
 			// Wait until PeerConnection has had no network activity for 30 seconds or another failure.

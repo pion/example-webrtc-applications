@@ -11,9 +11,9 @@ import (
 	"fmt"
 
 	"github.com/pion/example-webrtc-applications/v3/sip-over-websocket-to-webrtc/softphone"
+	"github.com/pion/format/oggwriter"
 	"github.com/pion/sdp/v3"
 	"github.com/pion/webrtc/v4"
-	"github.com/pion/webrtc/v4/pkg/media/oggwriter"
 )
 
 // nolint
