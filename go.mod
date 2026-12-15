@@ -18,7 +18,7 @@ require (
 	github.com/pion/format v0.0.2
 	github.com/pion/interceptor v0.1.53
 	github.com/pion/logging v0.2.4
-	github.com/pion/opus v0.1.1-0.20261127151121-8a2ac076b6e3
+	github.com/pion/opus v0.1.1-0.20261214192823-aebe915950ba
 	github.com/pion/rtcp v1.2.21
 	github.com/pion/rtp v1.10.6
 	github.com/pion/sdp/v3 v3.0.20
