@@ -412,6 +412,8 @@ func (g *game) startClient() {
 		panic(err)
 	}
 	if response.StatusCode != http.StatusOK {
+		_ = response.Body.Close()
+		g.lobbyID = ""
 		g.writeLog("Failed to join lobby, probably doesn't exist.\n")
 
 		return
